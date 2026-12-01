@@ -68,6 +68,17 @@ jobs:
           awk -v p="$PCT" -v m="$MIN_COVERAGE" \
             'BEGIN{exit !(p+0 >= m+0)}'
 
+      - name: Set Up Node (AI proxy)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test AI Proxy
+        working-directory: proxy
+        run: |
+          npm ci
+          npm test
+
       - name: Upload Coverage Report
         if: always()
         uses: actions/upload-artifact@v4

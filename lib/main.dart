@@ -15,7 +15,12 @@ Future<void> main() async {
     ServiceHubApp(
       auth: FirebaseAuth.instance,
       db: FirebaseFirestore.instance,
-      ai: GeminiAiService(),
+      ai: aiProxyUrl.isEmpty
+          ? GeminiAiService()
+          : ProxyAiService(
+              url: Uri.parse(aiProxyUrl),
+              auth: FirebaseAuth.instance,
+            ),
     ),
   );
 }
