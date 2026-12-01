@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:firebase_ai/firebase_ai.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:http/http.dart' as http;
 
 class AiException implements Exception {
   const AiException(this.message);
@@ -80,6 +83,7 @@ Future<T> withRetry<T>(
     try {
       return await request();
     } catch (e) {
+      if (e is AiException) rethrow; // already user-facing
       final message = transientMessage(e, attempts);
       if (message == null) throw AiException('AI service error: $e');
       final hint = suggestedDelay(e);
@@ -113,5 +117,59 @@ class GeminiAiService implements AiService {
     final text = res.text?.trim() ?? '';
     if (text.isEmpty) throw const AiException('No answer returned.');
     return text;
+  }
+}
+
+// Set AI_PROXY_URL in env.json to use your own Gemini key via proxy/.
+const aiProxyUrl = String.fromEnvironment('AI_PROXY_URL');
+
+/// Calls our proxy (Lesson 09 option 2). The Gemini key stays on the
+/// proxy; the app only sends the user's Firebase ID token.
+class ProxyAiService implements AiService {
+  ProxyAiService({
+    required this.url,
+    required this.auth,
+    http.Client? client,
+    this.timeout = const Duration(seconds: 20),
+    this.baseDelay = const Duration(seconds: 1),
+  }) : _client = client ?? http.Client();
+
+  final Uri url;
+  final FirebaseAuth auth;
+  final http.Client _client;
+  final Duration timeout;
+  final Duration baseDelay;
+
+  @override
+  Future<String> ask(String prompt) async {
+    final token = await auth.currentUser?.getIdToken();
+    if (token == null) throw const AiException('Please log in again.');
+    return withRetry(() async {
+      final http.Response res;
+      try {
+        res = await _client
+            .post(
+              url,
+              headers: {
+                'Authorization': 'Bearer $token',
+                'Content-Type': 'application/json',
+              },
+              body: jsonEncode({'prompt': prompt}),
+            )
+            .timeout(timeout);
+      } on http.ClientException {
+        throw AiException(
+          'Cannot reach the AI proxy at $url. Is it running (npm start in proxy/)?',
+        );
+      }
+      final body = jsonDecode(res.body) as Map<String, dynamic>;
+      // Status in the text so withRetry can spot 429 / 503.
+      if (res.statusCode != 200) {
+        throw Exception('${res.statusCode} ${body['error']}');
+      }
+      final text = (body['text'] as String? ?? '').trim();
+      if (text.isEmpty) throw const AiException('No answer returned.');
+      return text;
+    }, baseDelay: baseDelay);
   }
 }

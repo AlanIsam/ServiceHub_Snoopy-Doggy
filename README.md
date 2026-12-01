@@ -43,6 +43,18 @@ copy env.example.json env.json
 flutter run --dart-define-from-file=env.json
 ```
 
+## Optional: your own Gemini API key through the proxy
+
+The app never holds a Gemini key (`.env` or `--dart-define` values are bundled into the app and can be extracted).
+To use your own Google Cloud key instead of Firebase AI Logic, run the proxy in [`proxy/`](proxy) (Lesson 09, option 2):
+it checks the user's Firebase ID token, rate-limits each user (10 requests/min) and calls Gemini with the key.
+
+1. `cd proxy`, then `copy .env.example .env` and put your key after `GEMINI_API_KEY=` (`.env` is git-ignored).
+2. `npm install` once, then `npm start` (prints `AI proxy on http://localhost:8787/ask`).
+3. In the app's `env.json` set `"AI_PROXY_URL": "http://localhost:8787/ask"` and run/rebuild the app.
+
+Leave `AI_PROXY_URL` empty to go back to Firebase AI Logic. On an Android emulator use `http://10.0.2.2:8787/ask`.
+
 ## Tests and CI
 
 Tests never touch real Firebase: `MockFirebaseAuth`, `FakeFirebaseFirestore` and `FakeAiService` are passed into the

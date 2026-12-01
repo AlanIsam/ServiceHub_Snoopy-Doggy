@@ -53,3 +53,6 @@ env.json
 lib/firebase_options.dart
 android/app/google-services.json
 ios/Runner/GoogleService-Info.plist
+
+# AI proxy (Lesson 09 option 2)
+proxy/node_modules/

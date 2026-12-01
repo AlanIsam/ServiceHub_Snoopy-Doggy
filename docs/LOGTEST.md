@@ -9,6 +9,8 @@ All tests use fakes: `MockFirebaseAuth` (firebase_auth_mocks), `FakeFirebaseFire
 | `test/service_page_test.dart` | Create (with validation), Read, Update (title + icon), Delete (cancel and confirm), Ask-AI button |
 | `test/ai_page_test.dart` | Success, error + Retry, timeout, empty prompt makes no request, Send ignored while loading |
 | `test/ai_retry_test.dart` | Retry fallback: success on 3rd try, 3 timeouts, 3 overloads, 3 rate limits, non-transient error fails at once, back-off doubles, waits the server's retry hint, stops at once on hints over 30 s, daily-limit message |
+| `test/proxy_ai_service_test.dart` | Proxy client: ID token sent, signed-out user, 503 retried, 401 fails at once, proxy down, empty answer |
+| `proxy/handler.test.js` | Proxy server (`node --test`, 8 tests): token check before Gemini, bad body/prompt 400, per-user 429, error pass-through, localhost-only CORS, key in header not URL, 429 retry hint kept |
 | `test/validators_test.dart` | Email, password, confirm, required, auth error code messages |
 
 ## Run – 01/12/2026 (Flutter 3.47.7, Windows)
@@ -17,7 +19,8 @@ All tests use fakes: `MockFirebaseAuth` (firebase_auth_mocks), `FakeFirebaseFire
 |---------|--------|
 | `dart format --output=none --set-exit-if-changed .` | No changes |
 | `flutter analyze` | No issues found |
-| `flutter test --coverage` | 33 / 33 passed (23 before the retry fallback) |
+| `flutter test --coverage` | 39 / 39 passed (23 before the retry fallback) |
+| `npm test` (proxy) | 8 / 8 passed |
 | Line coverage | 96.3 %, CI minimum 60 % |
 | `git log -p --all -S "AIza"` | No results |
 
