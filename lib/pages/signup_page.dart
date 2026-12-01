@@ -103,6 +103,13 @@ class _SignupPageState extends State<SignupPage> {
                     )
                   : const Text('Create Account'),
             ),
+            TextButton(
+              onPressed: () => Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => LoginPage(auth: widget.auth)),
+              ),
+              child: const Text('Already have an account? Login'),
+            ),
           ],
         ),
       ),
