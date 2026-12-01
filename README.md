@@ -19,17 +19,24 @@ Team: Snoopy-Doggy.
 
 ## Firebase setup (once per developer)
 
+Firebase project: **`servicehub-snoopy-7420`** (Firestore in `asia-southeast1`). Ask the owner to add you as a
+member in the Firebase console first.
+
 The Firebase config files are **git-ignored**, so a fresh clone needs:
 
 ```
 npm install -g firebase-tools
 firebase login
 dart pub global activate flutterfire_cli
-flutterfire configure
+flutterfire configure --project=servicehub-snoopy-7420 --platforms=android,ios,web --no-apply-gradle-plugins
 ```
 
-Then in the Firebase console: enable **Authentication → Email/Password**, create a **Firestore** database and
-publish [`firestore.rules`](firestore.rules), and enable **AI Logic → Gemini Developer API**.
+`--no-apply-gradle-plugins` keeps the Android build independent of the git-ignored `google-services.json`;
+the app initialises Firebase from `lib/firebase_options.dart` instead.
+
+Email/Password sign-in and the Firestore rules are in [`firebase.json`](firebase.json) /
+[`firestore.rules`](firestore.rules); after changing them run `firebase deploy --only auth,firestore`.
+AI Logic (Gemini Developer API) is enabled once in the Firebase console.
 
 ```
 copy env.example.json env.json

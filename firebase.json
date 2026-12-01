@@ -1,0 +1,24 @@
+{
+  "flutter": {
+    "platforms": {
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "servicehub-snoopy-7420",
+          "configurations": {
+            "android": "1:334150564554:android:2d164ef43af9f522539233",
+            "ios": "1:334150564554:ios:0a206acb80b9c194539233",
+            "web": "1:334150564554:web:43e37281278e0412539233"
+          }
+        }
+      }
+    }
+  },
+  "auth": {
+    "providers": {
+      "emailPassword": true
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}
