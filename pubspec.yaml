@@ -37,6 +37,7 @@ dependencies:
   material_ui: ^1.12.0
   firebase_core: ^5.2.0
   firebase_auth: ^7.1.0
+  cloud_firestore: ^7.2.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -49,6 +50,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   firebase_auth_mocks: ^0.16.0
   mock_exceptions: ^0.8.2
+  fake_cloud_firestore: ^4.5.0
 flutter:
 
   # The following line ensures that the Material Icons font is
