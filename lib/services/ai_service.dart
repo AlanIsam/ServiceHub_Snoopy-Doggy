@@ -17,7 +17,7 @@ abstract class AiService {
 
 // Model name comes from --dart-define-from-file=env.json (git-ignored).
 const _envModel = String.fromEnvironment('AI_MODEL');
-const aiModel = _envModel == '' ? 'gemini-2.5-flash' : _envModel;
+const aiModel = _envModel == '' ? 'gemini-3.8-flash' : _envModel;
 
 /// Calls Gemini through Firebase AI Logic: no API key lives in the app.
 class GeminiAiService implements AiService {
