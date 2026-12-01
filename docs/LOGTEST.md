@@ -1,0 +1,28 @@
+# Test Log – ServiceHub (Lab 7)
+
+All tests use fakes: `MockFirebaseAuth` (firebase_auth_mocks), `FakeFirebaseFirestore` (fake_cloud_firestore),
+`FakeAiService` – no live Firebase login or AI quota is needed.
+
+| File | What it checks |
+|------|----------------|
+| `test/auth_test.dart` | Signed-out user sees home; signed-in user goes to services; signup validation (email format, password match); signup success opens Login and leaves the user signed out; `email-already-in-use` and `invalid-credential` show friendly messages; login → services → logout, and `Navigator.canPop()` is false afterwards |
+| `test/service_page_test.dart` | Create (with validation), Read, Update (title + icon), Delete (cancel and confirm), Ask-AI button |
+| `test/ai_page_test.dart` | Success, error + Retry, timeout, empty prompt makes no request, Send ignored while loading |
+| `test/validators_test.dart` | Email, password, confirm, required, auth error code messages |
+
+## Run – 01/12/2026 (Flutter 3.47.7, Windows)
+
+| Command | Result |
+|---------|--------|
+| `dart format --output=none --set-exit-if-changed .` | No changes |
+| `flutter analyze` | No issues found |
+| `flutter test --coverage` | 23 / 23 passed |
+| Line coverage | 94.1 % (317 / 337), CI minimum 60 % |
+| `git log -p --all -S "AIza"` | No results |
+
+## CI (GitHub Actions, Flutter 3.50.1)
+
+| Run | Result |
+|-----|--------|
+| PR #4 first run | Tests and coverage passed; `flutter build apk` failed: AGP 9.1.0 below Flutter's minimum 9.1.1 |
+| PR #4 after AGP bump | Pass: format, analyze, 23 tests, coverage ≥ 60 %, APK built; `coverage-report` artifact uploaded |
