@@ -6,11 +6,16 @@ import 'package:material_ui/material_ui.dart';
 import 'app.dart';
 // Git-ignored: generate it with `flutterfire configure`.
 import 'firebase_options.dart';
+import 'services/ai_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(
-    ServiceHubApp(auth: FirebaseAuth.instance, db: FirebaseFirestore.instance),
+    ServiceHubApp(
+      auth: FirebaseAuth.instance,
+      db: FirebaseFirestore.instance,
+      ai: GeminiAiService(),
+    ),
   );
 }

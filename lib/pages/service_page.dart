@@ -3,7 +3,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app.dart';
+import '../services/ai_service.dart';
 import '../validators.dart';
+import 'ai_page.dart';
 
 // Icons are stored by name so Firestore never holds raw code points.
 const serviceIcons = {
@@ -16,10 +18,16 @@ const serviceIcons = {
 };
 
 class ServicePage extends StatefulWidget {
-  const ServicePage({super.key, required this.auth, required this.db});
+  const ServicePage({
+    super.key,
+    required this.auth,
+    required this.db,
+    required this.ai,
+  });
 
   final FirebaseAuth auth;
   final FirebaseFirestore db;
+  final AiService ai;
 
   @override
   State<ServicePage> createState() => _ServicePageState();
@@ -104,6 +112,14 @@ class _ServicePageState extends State<ServicePage> {
       appBar: AppBar(
         title: const Text('Services'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.auto_awesome),
+            tooltip: 'Ask AI',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => AiPage(ai: widget.ai)),
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.logout),
             tooltip: 'Logout',
