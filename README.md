@@ -1,8 +1,8 @@
 ![Flutter CI](https://github.com/AlanIsam/ServiceHub_Snoopy-Doggy/actions/workflows/ci.yml/badge.svg)
 
-# ServiceHub â€“ User Profile & Services with Firebase (Lab 7)
+# ServiceHub – User Profile & Services with Firebase (Lab 7)
 
-TMA3084 Software Engineering Lab â€“ Lesson 09, Lab Exercise 7.1 and Vibe Coding Task 7.
+TMA3084 Software Engineering Lab – Lesson 09, Lab Exercise 7.1 and Vibe Coding Task 7.
 Team: Snoopy-Doggy.
 
 ## Features
@@ -28,8 +28,8 @@ dart pub global activate flutterfire_cli
 flutterfire configure
 ```
 
-Then in the Firebase console: enable **Authentication â†’ Email/Password**, create a **Firestore** database and
-publish [`firestore.rules`](firestore.rules), and enable **AI Logic â†’ Gemini Developer API**.
+Then in the Firebase console: enable **Authentication → Email/Password**, create a **Firestore** database and
+publish [`firestore.rules`](firestore.rules), and enable **AI Logic → Gemini Developer API**.
 
 ```
 copy env.example.json env.json
@@ -46,5 +46,6 @@ or a stub when it is not set), runs `flutter analyze`, `flutter test --coverage`
 `coverage-report` artifact and builds an APK. `.github/dependabot.yml` keeps pub packages and actions up to date.
 
 To use a real Firebase project in CI: `base64 -w0 lib/firebase_options.dart` and save it as the repository secret
-`FIREBASE_OPTIONS_B64` (Settings â†’ Secrets and variables â†’ Actions).
+`FIREBASE_OPTIONS_B64` (Settings → Secrets and variables → Actions).
 
+AI usage and test evidence: [`docs/LOGAI.md`](docs/LOGAI.md), [`docs/LOGTEST.md`](docs/LOGTEST.md).
