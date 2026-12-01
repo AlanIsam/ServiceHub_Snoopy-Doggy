@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,9 +8,10 @@ const brand = Color(0xFF0F766E);
 const accent = Color(0xFFF97361);
 
 class ServiceHubApp extends StatelessWidget {
-  const ServiceHubApp({super.key, required this.auth});
+  const ServiceHubApp({super.key, required this.auth, required this.db});
 
   final FirebaseAuth auth;
+  final FirebaseFirestore db;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +43,7 @@ class ServiceHubApp extends StatelessWidget {
           ),
         ),
       ),
-      home: AuthGate(auth: auth),
+      home: AuthGate(auth: auth, db: db),
     );
   }
 }
