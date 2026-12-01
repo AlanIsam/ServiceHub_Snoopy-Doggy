@@ -6,9 +6,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mock_exceptions/mock_exceptions.dart';
 import 'package:service_hub/app.dart';
 
+import 'fake_ai_service.dart';
+
 Future<void> pumpApp(WidgetTester tester, MockFirebaseAuth auth) async {
   await tester.pumpWidget(
-    ServiceHubApp(auth: auth, db: FakeFirebaseFirestore()),
+    ServiceHubApp(
+      auth: auth,
+      db: FakeFirebaseFirestore(),
+      ai: FakeAiService(reply: 'ok'),
+    ),
   );
   await tester.pumpAndSettle();
 }

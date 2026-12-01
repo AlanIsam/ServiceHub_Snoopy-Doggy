@@ -4,13 +4,20 @@ import 'package:material_ui/material_ui.dart';
 
 import 'pages/home_page.dart';
 import 'pages/service_page.dart';
+import 'services/ai_service.dart';
 
 /// Signed in -> ServicePage, signed out -> HomePage.
 class AuthGate extends StatelessWidget {
-  const AuthGate({super.key, required this.auth, required this.db});
+  const AuthGate({
+    super.key,
+    required this.auth,
+    required this.db,
+    required this.ai,
+  });
 
   final FirebaseAuth auth;
   final FirebaseFirestore db;
+  final AiService ai;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +30,7 @@ class AuthGate extends StatelessWidget {
           );
         }
         return snapshot.hasData
-            ? ServicePage(auth: auth, db: db)
+            ? ServicePage(auth: auth, db: db, ai: ai)
             : HomePage(auth: auth);
       },
     );

@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:service_hub/pages/service_page.dart';
 
+import 'fake_ai_service.dart';
+
 late FakeFirebaseFirestore db;
 
 Future<void> pumpServices(WidgetTester tester) async {
@@ -16,6 +18,7 @@ Future<void> pumpServices(WidgetTester tester) async {
           mockUser: MockUser(uid: 'u1', email: 'a@b.com'),
         ),
         db: db,
+        ai: FakeAiService(reply: 'ok'),
       ),
     ),
   );
@@ -100,5 +103,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('To remove'), findsNothing);
     expect((await db.collection('services').get()).docs, isEmpty);
+  });
+
+  testWidgets('AI button opens the AI page', (tester) async {
+    await pumpServices(tester);
+    await tester.tap(find.byTooltip('Ask AI'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ask AI'), findsWidgets);
   });
 }
