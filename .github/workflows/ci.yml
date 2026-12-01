@@ -26,11 +26,23 @@ jobs:
       - name: Show Flutter Version
         run: flutter --version
 
-      - name: Install Dependencies
-        run: flutter pub get
-
+      # Before restoring config: generated files are not formatted.
       - name: Check Dart Formatting
         run: dart format --output=none --set-exit-if-changed .
+
+      - name: Restore Git-Ignored Config
+        env:
+          FIREBASE_OPTIONS_B64: ${{ secrets.FIREBASE_OPTIONS_B64 }}
+        run: |
+          if [ -n "$FIREBASE_OPTIONS_B64" ]; then
+            echo "$FIREBASE_OPTIONS_B64" | base64 -d > lib/firebase_options.dart
+          else
+            echo "FIREBASE_OPTIONS_B64 not set: using the stub"
+            cp tool/firebase_options_stub.dart lib/firebase_options.dart
+          fi
+
+      - name: Install Dependencies
+        run: flutter pub get
 
       - name: Analyze Flutter Code
         run: flutter analyze
