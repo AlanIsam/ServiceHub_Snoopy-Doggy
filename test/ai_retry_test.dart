@@ -88,6 +88,64 @@ void main() {
     expect(calls.length, 1);
   });
 
+  test('waits the delay the server suggests on a 429', () async {
+    final calls = <int>[];
+    final watch = Stopwatch()..start();
+    final result = await run(
+      flaky([
+        Exception('429 RESOURCE_EXHAUSTED ... Please retry in 0.2s.'),
+      ], calls),
+    );
+    expect(result, 'ok');
+    expect(calls.length, 2);
+    expect(watch.elapsedMilliseconds, greaterThanOrEqualTo(200));
+  });
+
+  test('stops at once when the server asks for more than maxWait', () async {
+    final calls = <int>[];
+    await expectLater(
+      run(flaky([Exception('429 quota. Please retry in 41.3s.')], calls)),
+      throwsA(
+        isA<AiException>().having(
+          (e) => e.message,
+          'message',
+          'Too many requests. Please try again in 42 s.',
+        ),
+      ),
+    );
+    expect(calls.length, 1);
+  });
+
+  test('daily limit (h/m/s hint) stops at once with hours to wait', () async {
+    final calls = <int>[];
+    await expectLater(
+      run(
+        flaky([
+          Exception(
+            '429 Generate content requests per day limit exceeded on Free '
+            'Tier. Please retry in 15h57m29.799606916s.',
+          ),
+        ], calls),
+      ),
+      throwsA(
+        isA<AiException>().having(
+          (e) => e.message,
+          'message',
+          'Daily free AI limit reached. Please try again in about 16 h.',
+        ),
+      ),
+    );
+    expect(calls.length, 1);
+  });
+
+  test('parses minute and second hints', () {
+    expect(
+      suggestedDelay(Exception('Please retry in 2m5s.')),
+      const Duration(seconds: 125),
+    );
+    expect(suggestedDelay(Exception('no hint here')), isNull);
+  });
+
   test('back-off doubles between tries (1x then 2x base delay)', () async {
     final calls = <int>[];
     final watch = Stopwatch()..start();

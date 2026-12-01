@@ -41,13 +41,40 @@ String? transientMessage(Object error, int attempts) {
   return null;
 }
 
+final _retryIn = RegExp(
+  r'retry in (?:(\d+)h)?(?:(\d+)m)?(\d+(?:\.\d+)?)s',
+  caseSensitive: false,
+);
+
+/// The wait the server asks for on a 429, e.g. "Please retry in 23.98s"
+/// (per-minute limit) or "Please retry in 15h57m29.8s" (daily limit).
+Duration? suggestedDelay(Object error) {
+  final m = _retryIn.firstMatch('$error');
+  if (m == null) return null;
+  final seconds =
+      int.parse(m[1] ?? '0') * 3600 +
+      int.parse(m[2] ?? '0') * 60 +
+      double.parse(m[3]!);
+  return Duration(milliseconds: (seconds * 1000).ceil());
+}
+
+/// "42 s", "3 min" or "16 h", rounded up.
+String _friendly(Duration d) {
+  final s = (d.inMilliseconds / 1000).ceil();
+  if (s < 60) return '$s s';
+  if (s < 3600) return '${(s / 60).ceil()} min';
+  return '${(s / 3600).ceil()} h';
+}
+
 /// Runs [request] up to [attempts] times while it fails with a transient
-/// error (timeout, rate limit, model overloaded), waiting 1 s, 2 s, ...
-/// between tries. Any other error fails at once.
+/// error (timeout, rate limit, model overloaded). Between tries it waits the
+/// delay the server suggests, else 1 s, 2 s, ... If the server asks for more
+/// than [maxWait], it stops at once. Any other error fails at once.
 Future<T> withRetry<T>(
   Future<T> Function() request, {
   int attempts = 3,
   Duration baseDelay = const Duration(seconds: 1),
+  Duration maxWait = const Duration(seconds: 30),
 }) async {
   for (var attempt = 1; ; attempt++) {
     try {
@@ -55,8 +82,17 @@ Future<T> withRetry<T>(
     } catch (e) {
       final message = transientMessage(e, attempts);
       if (message == null) throw AiException('AI service error: $e');
-      if (attempt == attempts) throw AiException(message);
-      await Future<void>.delayed(baseDelay * (1 << (attempt - 1)));
+      final hint = suggestedDelay(e);
+      if (attempt == attempts || (hint != null && hint > maxWait)) {
+        if (hint == null) throw AiException(message);
+        final wait = _friendly(hint);
+        throw AiException(
+          '$e'.contains('per day')
+              ? 'Daily free AI limit reached. Please try again in about $wait.'
+              : 'Too many requests. Please try again in $wait.',
+        );
+      }
+      await Future<void>.delayed(hint ?? baseDelay * (1 << (attempt - 1)));
     }
   }
 }
