@@ -10,12 +10,20 @@ permissions:
 
 jobs:
   flutter-checks:
-    name: Format, Analyze and Test
+    name: Format, Analyze, Test and Build
     runs-on: ubuntu-latest
+    env:
+      MIN_COVERAGE: 60
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+
+      - name: Set Up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
 
       - name: Set Up Flutter
         uses: subosito/flutter-action@v2
@@ -33,6 +41,7 @@ jobs:
       - name: Restore Git-Ignored Config
         env:
           FIREBASE_OPTIONS_B64: ${{ secrets.FIREBASE_OPTIONS_B64 }}
+          AI_MODEL: ${{ vars.AI_MODEL }}
         run: |
           if [ -n "$FIREBASE_OPTIONS_B64" ]; then
             echo "$FIREBASE_OPTIONS_B64" | base64 -d > lib/firebase_options.dart
@@ -40,6 +49,7 @@ jobs:
             echo "FIREBASE_OPTIONS_B64 not set: using the stub"
             cp tool/firebase_options_stub.dart lib/firebase_options.dart
           fi
+          echo "{\"AI_MODEL\":\"$AI_MODEL\"}" > env.json
 
       - name: Install Dependencies
         run: flutter pub get
@@ -47,5 +57,23 @@ jobs:
       - name: Analyze Flutter Code
         run: flutter analyze
 
-      - name: Run Automated Tests
-        run: flutter test
+      - name: Run Automated Tests with Coverage
+        run: flutter test --coverage
+
+      - name: Enforce Coverage Threshold
+        run: |
+          PCT=$(awk -F: '/^LF:/{t+=$2} /^LH:/{h+=$2}
+            END{printf "%.1f", h*100/t}' coverage/lcov.info)
+          echo "Line coverage: $PCT% (min $MIN_COVERAGE%)"
+          awk -v p="$PCT" -v m="$MIN_COVERAGE" \
+            'BEGIN{exit !(p+0 >= m+0)}'
+
+      - name: Upload Coverage Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/
+
+      - name: Build APK
+        run: flutter build apk --dart-define-from-file=env.json

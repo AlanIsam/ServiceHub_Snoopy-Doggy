@@ -1,5 +1,50 @@
-# ServiceHub_Snoopy-Doggy
+![Flutter CI](https://github.com/AlanIsam/ServiceHub_Snoopy-Doggy/actions/workflows/ci.yml/badge.svg)
 
-TMA3084 SELab - Lab 7 (Lesson 09): User Profile Interface using Firebase.
+# ServiceHub â€“ User Profile & Services with Firebase (Lab 7)
 
-Base Flutter project with the team's Flutter CI workflow (format, analyze, test).
+TMA3084 Software Engineering Lab â€“ Lesson 09, Lab Exercise 7.1 and Vibe Coding Task 7.
+Team: Snoopy-Doggy.
+
+## Features
+
+| Requirement | Where |
+|-------------|-------|
+| Startup screen: New User Account / Login | `lib/pages/home_page.dart` |
+| New account (email, password, confirm, validation, Firebase Auth) | `lib/pages/signup_page.dart` |
+| Login with friendly `FirebaseAuthException` messages | `lib/pages/login_page.dart`, `lib/validators.dart` |
+| Stay signed in between launches (`authStateChanges`) | `lib/auth_gate.dart` |
+| Service CRUD in Cloud Firestore (`services` collection) | `lib/pages/service_page.dart` |
+| Logout; Back cannot return to protected pages | `ServicePage._logout` |
+| Gemini via Firebase AI Logic (no API key in the app) | `lib/services/ai_service.dart`, `lib/pages/ai_page.dart` |
+
+## Firebase setup (once per developer)
+
+The Firebase config files are **git-ignored**, so a fresh clone needs:
+
+```
+npm install -g firebase-tools
+firebase login
+dart pub global activate flutterfire_cli
+flutterfire configure
+```
+
+Then in the Firebase console: enable **Authentication â†’ Email/Password**, create a **Firestore** database and
+publish [`firestore.rules`](firestore.rules), and enable **AI Logic â†’ Gemini Developer API**.
+
+```
+copy env.example.json env.json
+flutter run --dart-define-from-file=env.json
+```
+
+## Tests and CI
+
+Tests never touch real Firebase: `MockFirebaseAuth`, `FakeFirebaseFirestore` and `FakeAiService` are passed into the
+pages through their constructors.
+
+`.github/workflows/ci.yml` checks formatting, restores the git-ignored config (from the `FIREBASE_OPTIONS_B64` secret,
+or a stub when it is not set), runs `flutter analyze`, `flutter test --coverage` (minimum 60 %), uploads the
+`coverage-report` artifact and builds an APK. `.github/dependabot.yml` keeps pub packages and actions up to date.
+
+To use a real Firebase project in CI: `base64 -w0 lib/firebase_options.dart` and save it as the repository secret
+`FIREBASE_OPTIONS_B64` (Settings â†’ Secrets and variables â†’ Actions).
+
