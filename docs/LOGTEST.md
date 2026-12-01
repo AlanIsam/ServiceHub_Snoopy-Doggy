@@ -38,4 +38,6 @@ All tests use fakes: `MockFirebaseAuth` (firebase_auth_mocks), `FakeFirebaseFire
 | Signup validation (bad email, password mismatch) | Errors shown, nothing sent |
 | Sign in, Services page, Firestore service list | Pass (user account, "car" service saved) |
 | Ask AI with exhausted free quota | 1 request, then "Daily free AI limit reached. Please try again in about 16 h." |
-| Ask AI successful answer | Not yet checked: free daily quota (20/day) used up during testing |
+| Ask AI successful answer (Firebase AI Logic) | Not checked: free daily quota (20/day) used up during testing |
+| Proxy without token / forged token | 401, Gemini not called |
+| Ask AI through the proxy (own Google Cloud key) | Pass: answer shown; browser called only localhost:8787/ask (200), no direct Google request |
