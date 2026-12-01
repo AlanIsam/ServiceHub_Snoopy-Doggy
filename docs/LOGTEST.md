@@ -22,7 +22,7 @@ All tests use fakes: `MockFirebaseAuth` (firebase_auth_mocks), `FakeFirebaseFire
 | `flutter test --coverage` | 39 / 39 passed (23 before the retry fallback) |
 | `npm test` (proxy) | 8 / 8 passed |
 | Line coverage | 96.3 %, CI minimum 60 % |
-| `git log -p --all -S "AIza"` | No results |
+| `git log -p --all -G "AIza[0-9A-Za-z_-]{35}"` (real key shape) | No results (02/12/2026). The plain `-S "AIza"` search now only finds this log, which quotes it. |
 
 ## CI (GitHub Actions, Flutter 3.50.1)
 
